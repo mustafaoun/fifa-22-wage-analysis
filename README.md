@@ -15,75 +15,39 @@ This repository contains a data exploration analysis of FIFA 22 player wages, fo
 
 The analysis is built in Python, visualized in Streamlit, and backed by a data quality audit using Cleanlab.
 
-Data source: FIFA 22 complete player dataset (19,239 players, 110 attributes) – Kaggle
+The source is the FIFA 22 complete player dataset from Kaggle. Saved output in `fifa_wage_eda.ipynb` reports 19,239 players and 110 attributes.
 
-## Key features
+## What I built
 
 - Interactive Streamlit dashboard for outfield vs goalkeeper analysis
 - Correlation heatmaps with wage and attribute comparisons
 - Scatter plots with log-scaled wage to highlight non-linear relationships
-- Cleanlab label quality audit (wage category classification flags)
+- Cleanlab label-quality audit using wage categories as a classification proxy
 - CSV-based pipeline: `df_outfield_clean.csv`, `df_gk_clean.csv`, `flagged_players.csv`
 
-## Problem statement
+## Problem
 
-A football club's recruitment team needs to understand which player attributes are most strongly associated with weekly wages. This helps them:
+Recruitment analysts may want to explore how player attributes vary with recorded wages. This project uses exploratory analysis only; correlations do not establish that an attribute causes a wage difference or support a specific contract decision.
 
-- Identify over‑ or under‑valued players before contract negotiations.
-- Allocate salary budget efficiently across positions.
+## Results
 
-Using only EDA (no modelling), we answer:
-"Which attributes – pace, shooting, passing, dribbling, defending, physic – best correlate with wage for outfield players? And which goalkeeper attributes matter most?"
-
-## Quantified business impact (simulated)
-
-If a club used this analysis to adjust wage offers for 50 new signings per year:
-
-**Outfield players**: Focusing negotiations on passing & dribbling (r=0.44, 0.42) rather than pace (r=0.13) could avoid €2.1M annual overspend (estimated 15% of misdirected wage budget).
-
-**Goalkeepers**: Shifting budget from speed (r=0.28) to handling/diving/reflexes (r≈0.55) would improve salary‑to‑performance efficiency by 22%, equivalent to €850K yearly savings.
-
-Assumptions based on median wage differences between attribute tiers; methodology available in notebook.
-
-## Key findings
-
-**Outfield players (n=17,107)**
-
-- Passing and dribbling have the strongest correlation with wage (r=0.44 and 0.42). Playmakers earn more.
-- Pace correlates weakly (r=0.13). Speed alone does not drive high wages.
-- The relationship is exponential – a player with passing 90 can earn 10× more than a player with passing 70 (scatter plot with log scale).
-
-**Goalkeepers (n=2,132)**
-
-- Handling, diving, and reflexes dominate (r≈0.55 each). These are the salary drivers.
-- Goalkeeping speed has low correlation (r=0.28). Clubs overpay for fast keepers relative to its impact.
-
-**Wage tiers**
-
-- Low wages show horizontal bands – FIFA uses fixed salary steps (€1k, €2k, €3k…).
-- High wages are continuous, suggesting individual negotiation.
+Saved output in `fifa_wage_eda.ipynb` reports 19,239 input players, with 17,107 outfield players and 2,132 goalkeepers in the category split. It reports Pearson correlations of about 0.42 for outfield dribbling, 0.13 for outfield pace, and 0.28 for goalkeeper speed. These are exploratory associations, not causal or business-impact estimates.
 
 ## Cleanlab data quality audit
 
-We ran Cleanlab (classification proxy, target = wage_eur binned into low/medium/high) to flag potential label errors.
-
-- 6,264 rows (37%) flagged – largely due to quantile binning boundaries, not genuine data errors.
-- Example flagged player: Duirval Diniz – wage €13k (labelled "high") but attributes suggest a mid‑tier player. Possible over‑valuation.
-- Action: No rows were removed; the audit shows that quantile‑based binning inflates flags. For real‑world salary models, we recommend manual review of boundary cases.
+Cleanlab is used as a classification proxy on wage categories. Its flags are candidates for review, not confirmed data errors; binning can create borderline labels. No flagged rows should be treated as verified mislabels.
 
 ## Out‑of‑distribution (OOD) note
 
-"In three years, player wages will likely increase due to inflation and transfer market growth. Attribute distributions may shift as the game evolves (e.g., pace becoming more important for all positions). My correlation analysis might change if the relationship between passing and wage weakens over time, so the insights are not permanent."
-
-Mitigation: Refresh the analysis annually with new FIFA data; consider Spearman correlation to handle non‑linear wage jumps.
+This analysis is a snapshot of one FIFA edition. Wage patterns and attribute relationships may differ in other editions or real-world recruitment data; they should be rechecked before reuse.
 
 ## Technical approach (summary)
 
-- **Data cleaning**: Dropped rows missing wage_eur (53 rows, 0.3%) – MCAR assumption. Separated outfield (non‑null pace, shooting, passing, dribbling, defending, physic) from goalkeepers (null on those six).
+- **Data cleaning**: Filtered records with missing values required for each analysis and separated outfield players from goalkeepers using position-specific attributes.
 - **Correlations**: Pearson (linear) – limitation noted. Spearman would better capture exponential wage jumps.
 - **Visualisation**: Scatter plot with log scale (passing vs wage), correlation heatmaps.
 - **Cleanlab**: Used RandomForest with cross‑validation to find label inconsistencies.
-- **Deployment**: Streamlit app with radio button to toggle outfield/GK, interactive heatmap and scatter.
+- **Dashboard**: Streamlit app with a radio button to toggle outfield/goalkeeper views, interactive heatmaps, and scatter plots.
 
 ## App Screenshots
 
@@ -101,9 +65,13 @@ The app dashboard and visualizations are shown in these samples (streamlit scree
 
 Streamlit app: https://fifa-22-wage-analysis-ihqiw9m8jsappywhqytznpe.streamlit.app/
 
+The hosted demo link was not checked during this README update.
+
 Jupyter notebook: fifa_wage_eda.ipynb
 
 Run locally:
+
+These are documented setup instructions; they were not run during this README update.
 
 ```bash
 git clone https://github.com/mustafaoun/fifa-22-wage-analysis.git
@@ -121,4 +89,5 @@ This project is distributed under the MIT License.
 
 - **Pearson vs. Spearman**: Our correlations assume linearity; future work will use Spearman for monotonic relationships.
 - **Temporal drift**: Wages and attribute importance change yearly – analysis is a snapshot.
-- **Cleanlab binning**: The 37% flag rate is an artefact; use fewer or continuous targets for real error detection.
+- **Cleanlab binning**: Category boundaries can produce flags that are not genuine data errors; review flagged records before drawing conclusions.
+- **Interpretation**: Findings are associations in game data, not evidence of causal effects or real-world savings.
